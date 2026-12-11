@@ -1,14 +1,14 @@
-var CACHE_NAME = 'okey-101-erenler-v11';
+var CACHE_NAME = 'okey-101-erenler-v12';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=11',
+  './styles.css?v=12',
   './manifest.webmanifest',
-  './js/rules.js?v=11',
-  './js/storage.js?v=11',
-  './js/calculator.js?v=11',
-  './js/share.js?v=11',
-  './js/app.js?v=11',
+  './js/rules.js?v=12',
+  './js/storage.js?v=12',
+  './js/calculator.js?v=12',
+  './js/share.js?v=12',
+  './js/app.js?v=12',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

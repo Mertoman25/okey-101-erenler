@@ -1553,3 +1553,18 @@ button:focus-visible,
     grid-template-columns: 1fr;
   }
 }
+
+/* Installed PWA (iPhone / Android standalone) extra top clearance */
+@media (display-mode: standalone) {
+  .top-header {
+    padding-top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+
+  .toast-container {
+    top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+
+  .modal-backdrop {
+    padding-top: max(24px, env(safe-area-inset-top, 0px));
+  }
+}

@@ -1947,7 +1947,7 @@
 
     // App / PWA Guide & Version
     html += '<div class="card-panel">';
-    html += '  <div class="section-label"><span>Telefona Uygulama Gibi Kur (PWA)</span><span>v11</span></div>';
+    html += '  <div class="section-label"><span>Telefona Uygulama Gibi Kur (PWA)</span><span>v12</span></div>';
     html += '  <p style="margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--text-muted);">Bu web uygulaması internet olmadan da çalışır ve telefonunuzun ana ekranına gerçek bir uygulama gibi eklenebilir:</p>';
     html += '  <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text-main);">';
     html += '    <li><strong>Android (Chrome):</strong> Sağ üst üç nokta (⋮) → <em>Ana ekrana ekle / Uygulamayı yükle</em></li>';
