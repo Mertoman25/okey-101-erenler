@@ -1,15 +1,14 @@
-var CACHE_NAME = 'okey-101-erenler-v10';
+var CACHE_NAME = 'okey-101-erenler-v11';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './styles.css?v=10',
+  './styles.css?v=11',
   './manifest.webmanifest',
-  './js/rules.js',
-  './js/storage.js',
-  './js/calculator.js',
-  './js/share.js',
-  './js/app.js',
+  './js/rules.js?v=11',
+  './js/storage.js?v=11',
+  './js/calculator.js?v=11',
+  './js/share.js?v=11',
+  './js/app.js?v=11',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -19,7 +18,16 @@ var ASSETS = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(ASSETS);
+      return Promise.all(
+        ASSETS.map(function (url) {
+          return fetch(url, { cache: 'no-store' })
+            .then(function (res) {
+              if (res && res.ok) return cache.put(url, res);
+              return null;
+            })
+            .catch(function () { return null; });
+        })
+      );
     })
   );
   self.skipWaiting();
@@ -46,7 +54,7 @@ self.addEventListener('fetch', function (event) {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then(function (response) {
           if (response && response.status === 200) {
             var copy = response.clone();
@@ -64,7 +72,7 @@ self.addEventListener('fetch', function (event) {
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then(function (response) {
         if (response && response.status === 200 && response.type === 'basic') {
           var copy = response.clone();

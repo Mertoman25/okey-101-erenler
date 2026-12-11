@@ -112,17 +112,6 @@ button:focus-visible,
   padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
-.ios-status-bar-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  background: var(--bg-felt-dark);
-  z-index: 90;
-  pointer-events: none;
-}
-
 /* Header */
 .top-header {
   display: flex;

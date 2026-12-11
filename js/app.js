@@ -1945,14 +1945,15 @@
     html += '  </div>';
     html += '</div>';
 
-    // App / PWA Guide
+    // App / PWA Guide & Version
     html += '<div class="card-panel">';
-    html += '  <div class="section-label"><span>Telefona Uygulama Gibi Kur (PWA)</span></div>';
+    html += '  <div class="section-label"><span>Telefona Uygulama Gibi Kur (PWA)</span><span>v11</span></div>';
     html += '  <p style="margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--text-muted);">Bu web uygulaması internet olmadan da çalışır ve telefonunuzun ana ekranına gerçek bir uygulama gibi eklenebilir:</p>';
-    html += '  <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text-main);">';
+    html += '  <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text-main);">';
     html += '    <li><strong>Android (Chrome):</strong> Sağ üst üç nokta (⋮) → <em>Ana ekrana ekle / Uygulamayı yükle</em></li>';
     html += '    <li><strong>iPhone / iPad (Safari):</strong> Alt menüden <em>Paylaş</em> ikonu → <em>Ana Ekrana Ekle</em></li>';
     html += '  </ul>';
+    html += '  <button type="button" id="forceRefreshAppBtn" class="btn btn-secondary btn-sm" style="width:100%;">🔄 Güncellemeyi Kontrol Et / Yenile</button>';
     html += '</div>';
 
     container.innerHTML = html;
@@ -2101,6 +2102,30 @@
           e.preventDefault();
           addRulesRosterName();
         }
+      });
+    }
+
+    var forceRefreshBtn = document.getElementById('forceRefreshAppBtn');
+    if (forceRefreshBtn) {
+      forceRefreshBtn.addEventListener('click', function () {
+        var tasks = [];
+        if ('caches' in global) {
+          tasks.push(
+            caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            })
+          );
+        }
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          tasks.push(
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.update(); }));
+            })
+          );
+        }
+        Promise.all(tasks).finally(function () {
+          global.location.reload();
+        });
       });
     }
   }
@@ -2252,7 +2277,9 @@
       'serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
     ) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        if (reg && reg.update) reg.update();
+      }).catch(function () {});
     }
   }
 
