@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Okey 101 Erenler — Aile Skor & Ceza Takibi</title>
+  <meta name="description" content="Ailece oynanan Okey 101 oyunları için hızlı, kağıt kalemsiz skor, ceza ve yazboz takip uygulaması.">
+  <meta name="theme-color" content="#0f5132">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Okey 101 Erenler">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-tile" aria-hidden="true">
+          <span class="brand-tile-num">101</span>
+          <span class="brand-tile-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Okey 101 Erenler</h1>
+          <p id="headerSubtitle" class="brand-sub">Klasik Aile 101</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="installPwaBtn" class="icon-btn hidden" title="Ana Ekrana Ekle" aria-label="Uygulamayı Kur">📲</button>
+        <button type="button" id="wakeLockBtn" class="icon-btn" title="Ekranı Açık Tut" aria-label="Ekranı Açık Tut">💡</button>
+        <button type="button" id="soundToggleBtn" class="icon-btn" title="Ses Efektleri" aria-label="Ses Aç/Kapat">🔊</button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="Tema Değiştir" aria-label="Tema Değiştir">🌙</button>
+        <button type="button" id="newGameBtn" class="btn btn-primary btn-sm">+ Yeni<span class="hide-xs"> Oyun</span></button>
+      </div>
+    </header>
+
+    <!-- Primary Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Ana Bölümler">
+      <button type="button" class="tab-btn active" data-tab="masa" role="tab" aria-selected="true">
+        <span class="tab-icon">🎲</span>
+        <span>Masa</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="gecmis" role="tab" aria-selected="false">
+        <span class="tab-icon">📜</span>
+        <span>Geçmiş</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="kurallar" role="tab" aria-selected="false">
+        <span class="tab-icon">⚙️</span>
+        <span>Kurallar</span>
+      </button>
+    </nav>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- MASA VIEW -->
+      <section id="view-masa" class="tab-view active" role="tabpanel"></section>
+
+      <!-- GECMIS VIEW -->
+      <section id="view-gecmis" class="tab-view" role="tabpanel"></section>
+
+      <!-- KURALLAR VIEW -->
+      <section id="view-kurallar" class="tab-view" role="tabpanel"></section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (shown on Masa tab) -->
+    <footer id="stickyActionBar" class="sticky-bar">
+      <button type="button" id="undoBtn" class="btn btn-secondary" disabled>
+        <span>↩</span>
+        <span>Geri Al</span>
+      </button>
+      <button type="button" id="finishRoundBtn" class="btn btn-primary btn-lg finish-cta">
+        <span>🏁</span>
+        <span>Eli Bitir</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Modal Backdrop & Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div id="modalDialog" class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Başlık</h2>
+        <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/rules.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/calculator.js"></script>
+  <script defer src="js/share.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
