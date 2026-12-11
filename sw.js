@@ -1,8 +1,9 @@
-var CACHE_NAME = 'okey-101-erenler-v9';
+var CACHE_NAME = 'okey-101-erenler-v10';
 var ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './styles.css?v=10',
   './manifest.webmanifest',
   './js/rules.js',
   './js/storage.js',
@@ -63,18 +64,18 @@ self.addEventListener('fetch', function (event) {
   }
 
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function (response) {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+    fetch(event.request)
+      .then(function (response) {
+        if (response && response.status === 200 && response.type === 'basic') {
+          var copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(event.request, copy);
+          });
         }
-        var copy = response.clone();
-        caches.open(CACHE_NAME).then(function (cache) {
-          cache.put(event.request, copy);
-        });
         return response;
-      });
-    })
+      })
+      .catch(function () {
+        return caches.match(event.request);
+      })
   );
 });
