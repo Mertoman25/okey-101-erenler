@@ -1274,6 +1274,26 @@ button:focus-visible,
   color: var(--text-muted);
 }
 
+.custom-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.custom-mini-item label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.custom-mini-item .input {
+  padding: 7px 9px;
+  text-align: center;
+}
+
 .setting-row {
   display: flex;
   align-items: center;

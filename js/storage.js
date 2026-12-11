@@ -16,6 +16,7 @@
     lastMode: 'tekli',
     lastPresetId: 'classic',
     lastRules: null,
+    customRules: null,
     savedPlayers: null,
     savedTeams: null,
     familyRoster: ['Anne', 'Baba']
@@ -101,7 +102,7 @@
       finishedAt: new Date().toISOString(),
       mode: game.mode,
       totalRoundsPlayed: (game.rounds || []).length,
-      presetName: (Okey101.Rules.RULE_PRESETS[game.rules.presetId] && Okey101.Rules.RULE_PRESETS[game.rules.presetId].name) || 'Özel Kural',
+      presetName: (Okey101.Rules.RULE_PRESETS[game.rules.presetId] && Okey101.Rules.RULE_PRESETS[game.rules.presetId].name) || 'Özel Kurallar',
       standings: standings,
       gameSnapshot: Okey101.Rules.clone(game)
     };

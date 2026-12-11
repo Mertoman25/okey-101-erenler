@@ -100,6 +100,13 @@
     }
   ];
 
+  function describeRules(rules) {
+    if (!rules) return '';
+    var roundsLabel = Number(rules.totalRounds) > 0 ? rules.totalRounds + ' El' : 'Sınırsız';
+    var multOn = Number(rules.okeyMultiplier) > 1 || Number(rules.eldenMultiplier) > 1 || Number(rules.ciftMultiplier) > 1;
+    return roundsLabel + ' • Ceza +' + Number(rules.penaltyAmount) + ' • Açmama +' + Number(rules.unopenedPenalty) + ' • Bitiş ' + Number(rules.finishBonus) + (multOn ? ' • 2×' : ' • 1×');
+  }
+
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -591,6 +598,7 @@
     TEAM_COLORS: TEAM_COLORS,
     RULE_PRESETS: RULE_PRESETS,
     PENALTY_DEFINITIONS: PENALTY_DEFINITIONS,
+    describeRules: describeRules,
     clone: clone,
     makeId: makeId,
     getPenaltyButtons: getPenaltyButtons,

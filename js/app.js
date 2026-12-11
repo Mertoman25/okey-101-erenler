@@ -198,7 +198,7 @@
   function updateHeaderSubtitle() {
     var el = document.getElementById('headerSubtitle');
     if (!el || !state.game) return;
-    var presetName = (Rules.RULE_PRESETS[state.game.rules.presetId] && Rules.RULE_PRESETS[state.game.rules.presetId].name) || 'Özel Kural';
+    var presetName = (Rules.RULE_PRESETS[state.game.rules.presetId] && Rules.RULE_PRESETS[state.game.rules.presetId].name) || 'Özel Kurallar';
     var modeLabel = state.game.mode === 'esli' ? 'Eşli' : 'Tekli';
     var roundsLabel = state.game.rules.totalRounds > 0 ? state.game.rules.totalRounds + ' El' : 'Serbest';
     el.textContent = modeLabel + ' • ' + presetName + ' • ' + roundsLabel;
@@ -1044,10 +1044,16 @@
   // ---------- New Game Setup Modal ----------
   function openNewGameModal() {
     var current = state.game;
+    var initialCustomRules = state.prefs.customRules
+      ? Rules.clone(state.prefs.customRules)
+      : (current && current.rules ? Rules.clone(current.rules) : Rules.clone(Rules.RULE_PRESETS.classic.rules));
+    initialCustomRules.presetId = 'custom';
+
     var setup = {
       mode: current ? current.mode : (state.prefs.lastMode || 'tekli'),
       presetId: current ? current.rules.presetId : (state.prefs.lastPresetId || 'classic'),
       totalRounds: current ? current.rules.totalRounds : 7,
+      customRules: initialCustomRules,
       playerCount: current && current.mode === 'tekli' ? current.participants.length : 4,
       tekliNames: ['Anne', 'Baba', 'Oyuncu 3', 'Oyuncu 4'],
       esliTeams: Rules.createDefaultParticipants('esli'),
@@ -1157,14 +1163,27 @@
       html += '<div class="field-group">';
       html += '  <span class="field-label">Kural Şablonu</span>';
       html += '  <div class="choice-grid">';
-      if (current && current.rules && current.rules.presetId === 'custom') {
-        html += '<button type="button" class="choice-pill' + (setup.presetId === 'custom' ? ' selected' : '') + '" data-setup-preset="custom">Özel Kurallar (Mevcut)</button>';
-      }
       Object.keys(Rules.RULE_PRESETS).forEach(function (key) {
         var preset = Rules.RULE_PRESETS[key];
         html += '<button type="button" class="choice-pill' + (setup.presetId === key ? ' selected' : '') + '" data-setup-preset="' + key + '">' + escapeHtml(preset.name) + '</button>';
       });
+      html += '    <button type="button" class="choice-pill' + (setup.presetId === 'custom' ? ' selected' : '') + '" data-setup-preset="custom">⚙️ Özel Kurallar</button>';
       html += '  </div>';
+      if (setup.presetId === 'custom') {
+        var cr = setup.customRules;
+        var multChecked = Number(cr.okeyMultiplier) > 1 || Number(cr.eldenMultiplier) > 1 || Number(cr.ciftMultiplier) > 1;
+        html += '  <div class="roster-box" style="margin-top:8px;">';
+        html += '    <div class="custom-mini-grid">';
+        html += '      <div class="custom-mini-item"><label for="setupCrPenalty">Ceza (+)</label><input type="number" id="setupCrPenalty" class="input tabular" min="0" value="' + Number(cr.penaltyAmount) + '"></div>';
+        html += '      <div class="custom-mini-item"><label for="setupCrUnopened">Açmama (+)</label><input type="number" id="setupCrUnopened" class="input tabular" min="0" value="' + Number(cr.unopenedPenalty) + '"></div>';
+        html += '      <div class="custom-mini-item"><label for="setupCrFinish">Düz Bitme</label><input type="number" id="setupCrFinish" class="input tabular" value="' + Number(cr.finishBonus) + '"></div>';
+        html += '      <div class="custom-mini-item"><label for="setupCrSpecial">2× Bitme</label><input type="number" id="setupCrSpecial" class="input tabular" value="' + Number(cr.specialFinishBonus) + '"></div>';
+        html += '    </div>';
+        html += '    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">';
+        html += '      <input type="checkbox" id="setupCrMult"' + (multChecked ? ' checked' : '') + '> Özel bitişlerde (Okey/Elden/Çift) 2× çarpan uygula';
+        html += '    </label>';
+        html += '  </div>';
+      }
       html += '</div>';
 
       // Rounds
@@ -1275,8 +1294,8 @@
         btn.addEventListener('click', function () {
           saveCurrentInputs();
           setup.presetId = btn.getAttribute('data-setup-preset');
-          if (setup.presetId === 'custom' && current && current.rules) {
-            setup.totalRounds = current.rules.totalRounds;
+          if (setup.presetId === 'custom') {
+            setup.totalRounds = setup.customRules.totalRounds;
           } else if (Rules.RULE_PRESETS[setup.presetId]) {
             setup.totalRounds = Rules.RULE_PRESETS[setup.presetId].rules.totalRounds;
           }
@@ -1297,13 +1316,16 @@
         saveCurrentInputs();
 
         var rules;
-        if (setup.presetId === 'custom' && current && current.rules) {
-          rules = Rules.clone(current.rules);
+        if (setup.presetId === 'custom') {
+          rules = Rules.clone(setup.customRules);
+          rules.presetId = 'custom';
+          rules.totalRounds = setup.totalRounds;
+          state.prefs.customRules = Rules.clone(rules);
         } else {
           var basePreset = Rules.RULE_PRESETS[setup.presetId] || Rules.RULE_PRESETS.classic;
           rules = Rules.clone(basePreset.rules);
+          rules.totalRounds = setup.totalRounds;
         }
-        rules.totalRounds = setup.totalRounds;
 
         var participants;
         var namesToRemember = [];
@@ -1369,6 +1391,34 @@
           setup.esliTeams[ti].members[mi].name = inp.value.trim() || ('Oyuncu');
         }
       });
+      var crPen = document.getElementById('setupCrPenalty');
+      if (crPen) {
+        var pVal = parseInt(crPen.value, 10);
+        if (Number.isFinite(pVal)) setup.customRules.penaltyAmount = Math.max(0, pVal);
+      }
+      var crUnop = document.getElementById('setupCrUnopened');
+      if (crUnop) {
+        var uVal = parseInt(crUnop.value, 10);
+        if (Number.isFinite(uVal)) setup.customRules.unopenedPenalty = Math.max(0, uVal);
+      }
+      var crFin = document.getElementById('setupCrFinish');
+      if (crFin) {
+        var fVal = parseInt(crFin.value, 10);
+        if (Number.isFinite(fVal)) setup.customRules.finishBonus = fVal;
+      }
+      var crSpec = document.getElementById('setupCrSpecial');
+      if (crSpec) {
+        var sVal = parseInt(crSpec.value, 10);
+        if (Number.isFinite(sVal)) setup.customRules.specialFinishBonus = sVal;
+      }
+      var crMult = document.getElementById('setupCrMult');
+      if (crMult) {
+        var mVal = crMult.checked ? 2 : 1;
+        setup.customRules.okeyMultiplier = mVal;
+        setup.customRules.eldenMultiplier = mVal;
+        setup.customRules.ciftMultiplier = mVal;
+        setup.customRules.doubleUnopenedToo = crMult.checked;
+      }
     }
 
     renderSetupBody();
@@ -1788,11 +1838,20 @@
       html += '  <p>' + escapeHtml(preset.description) + '</p>';
       html += '</button>';
     });
+    var isCustomActive = rules.presetId === 'custom';
+    var customPreviewRules = isCustomActive ? rules : state.prefs.customRules;
+    var customDesc = customPreviewRules
+      ? Rules.describeRules(customPreviewRules)
+      : 'Puan, ceza ve çarpan ayarlarını aşağıdan ailenize göre özelleştirin';
+    html += '<button type="button" class="preset-card' + (isCustomActive ? ' active' : '') + '" data-apply-preset="custom">';
+    html += '  <h4>' + (isCustomActive ? '✓ ' : '⚙️ ') + 'Özel Kurallar</h4>';
+    html += '  <p>' + escapeHtml(customDesc) + '</p>';
+    html += '</button>';
     html += '  </div>';
     html += '</div>';
 
     // Numeric Rules
-    html += '<div class="card-panel">';
+    html += '<div class="card-panel" id="rulesNumericSection">';
     html += '  <div class="section-label"><span>El ve Puan Ayarları</span></div>';
 
     html += '  <div class="setting-row" style="flex-direction:column;align-items:stretch;">';
@@ -1901,22 +1960,57 @@
     container.querySelectorAll('[data-apply-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.getAttribute('data-apply-preset');
-        var preset = Rules.RULE_PRESETS[key];
-        if (!preset) return;
-        state.game.rules = Rules.clone(preset.rules);
-        state.prefs.lastPresetId = key;
+        var wasFinished = state.game.status === 'finished';
+        if (key === 'custom') {
+          var nextCustom = state.prefs.customRules
+            ? Rules.clone(state.prefs.customRules)
+            : Rules.clone(state.game.rules);
+          nextCustom.presetId = 'custom';
+          state.game.rules = nextCustom;
+          state.prefs.customRules = Rules.clone(nextCustom);
+          state.prefs.lastPresetId = 'custom';
+        } else {
+          var preset = Rules.RULE_PRESETS[key];
+          if (!preset) return;
+          state.game.rules = Rules.clone(preset.rules);
+          state.prefs.lastPresetId = key;
+        }
+
+        var tr = Number(state.game.rules.totalRounds) || 0;
+        if (tr === 0 || state.game.rounds.length < tr) {
+          state.game.status = 'active';
+          if (wasFinished) Storage.deleteMatchFromHistory(state.game.id);
+        } else {
+          state.game.status = 'finished';
+          if (state.game.rounds.length > 0) Storage.saveMatchToHistory(state.game);
+        }
+
         Storage.savePrefs(state.prefs);
         persistGame();
         renderAll();
-        showToast(preset.name + ' kuralları uygulandı', false);
+        showToast((key === 'custom' ? 'Özel Kurallar' : Rules.RULE_PRESETS[key].name) + ' uygulandı', false);
+        if (key === 'custom') {
+          var sec = document.getElementById('rulesNumericSection');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
+
+    function saveCustomSnapshot() {
+      state.game.rules.presetId = 'custom';
+      state.prefs.customRules = Rules.clone(state.game.rules);
+      state.prefs.lastPresetId = 'custom';
+      Storage.savePrefs(state.prefs);
+    }
 
     container.querySelectorAll('[data-rule-rounds]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var val = Number(btn.getAttribute('data-rule-rounds'));
         var wasFinished = state.game.status === 'finished';
         state.game.rules.totalRounds = val;
+        if (state.game.rules.presetId === 'custom') {
+          saveCustomSnapshot();
+        }
         if (val === 0 || state.game.rounds.length < val) {
           state.game.status = 'active';
           if (wasFinished) Storage.deleteMatchFromHistory(state.game.id);
@@ -1935,7 +2029,7 @@
         var cur = Number(state.game.rules[key]) || 0;
         if (cur === 0) return;
         state.game.rules[key] = -cur;
-        state.game.rules.presetId = 'custom';
+        saveCustomSnapshot();
         persistGame();
         renderAll();
       });
@@ -1949,7 +2043,7 @@
         if (!Number.isFinite(val)) return;
         if (nonNegativeKeys[key]) val = Math.max(0, val);
         state.game.rules[key] = val;
-        state.game.rules.presetId = 'custom';
+        saveCustomSnapshot();
         persistGame();
       });
       inp.addEventListener('change', function () {
@@ -1961,7 +2055,7 @@
         }
         if (nonNegativeKeys[key]) val = Math.max(0, val);
         state.game.rules[key] = val;
-        state.game.rules.presetId = 'custom';
+        saveCustomSnapshot();
         persistGame();
         renderAll();
       });
@@ -1972,7 +2066,7 @@
         var key = chk.getAttribute('data-rule-toggle');
         var isMult = chk.getAttribute('data-is-mult') === '1';
         state.game.rules[key] = isMult ? (chk.checked ? 2 : 1) : chk.checked;
-        state.game.rules.presetId = 'custom';
+        saveCustomSnapshot();
         persistGame();
         renderAll();
       });
@@ -2066,9 +2160,13 @@
     state.prefs = Storage.loadPrefs();
     state.game = Storage.loadActiveGame();
     if (!state.game) {
+      var initialRules = state.prefs.lastPresetId === 'custom' && state.prefs.customRules
+        ? Rules.clone(state.prefs.customRules)
+        : null;
       state.game = Rules.createNewGame({
         mode: state.prefs.lastMode || 'tekli',
-        presetId: state.prefs.lastPresetId || 'classic'
+        presetId: state.prefs.lastPresetId || 'classic',
+        rules: initialRules
       });
       persistGame();
     }
